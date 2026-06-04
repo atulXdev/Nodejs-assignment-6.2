@@ -662,6 +662,54 @@ const filterByDateRange = async (req, res) => {
   }
 };
 
+const paginateNotes = async (req, res) => {
+  try {
+    const { page, limit } = req.query;
+
+    if (page === undefined || limit === undefined) {
+      return res.status(400).json({
+        success: false,
+        message: "page and limit query parameters are required",
+        data: {}
+      });
+    }
+
+    const pageNum = parseInt(page, 10);
+    const limitNum = parseInt(limit, 10);
+
+    if (isNaN(pageNum) || isNaN(limitNum) || pageNum < 1 || limitNum < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "page and limit must be positive numbers",
+        data: {}
+      });
+    }
+
+    const totalNotes = await Note.countDocuments();
+    const notes = await Note.find()
+      .skip((pageNum - 1) * limitNum)
+      .limit(limitNum);
+
+    return res.status(200).json({
+      success: true,
+      message: "Notes paginated successfully",
+      data: notes,
+      pagination: {
+        currentPage: pageNum,
+        totalPages: Math.ceil(totalNotes / limitNum) || 0,
+        totalNotes,
+        limit: limitNum
+      }
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      data: {}
+    });
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -677,5 +725,6 @@ module.exports = {
   filterNotes,
   getPinnedNotes,
   filterByCategory,
-  filterByDateRange
+  filterByDateRange,
+  paginateNotes
 };
