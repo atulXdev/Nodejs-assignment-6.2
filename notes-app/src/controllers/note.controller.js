@@ -1,0 +1,72 @@
+const mongoose = require("mongoose");
+const Note = require("../models/note.model");
+
+const VALID_CATEGORIES = ["work", "personal", "study"];
+const VALID_SORT_BY = [
+  "title",
+  "content",
+  "category",
+  "isPinned",
+  "createdAt",
+  "updatedAt"
+];
+
+const isValidObjectId = (id) =>
+  mongoose.Types.ObjectId.isValid(id) &&
+  String(new mongoose.Types.ObjectId(id)) === id;
+
+const isValidCategory = (category) => VALID_CATEGORIES.includes(category);
+
+const parseBoolean = (value) => {
+  if (value === "true" || value === true) return true;
+  if (value === "false" || value === false) return false;
+  return null;
+};
+
+const createNote = async (req, res) => {
+  try {
+    const { title, content, category, isPinned } = req.body;
+
+    if (title === undefined || title === null || title === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Title is required",
+        data: {}
+      });
+    }
+
+    if (content === undefined || content === null || content === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Content is required",
+        data: {}
+      });
+    }
+
+    if (category !== undefined && !isValidCategory(category)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category",
+        data: {}
+      });
+    }
+
+    const note = await Note.create({ title, content, category, isPinned });
+
+    return res.status(201).json({
+      success: true,
+      message: "Note created successfully",
+      data: note
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      data: {}
+    });
+  }
+};
+
+module.exports = {
+  createNote
+};
