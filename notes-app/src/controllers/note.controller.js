@@ -618,6 +618,50 @@ const filterByCategory = async (req, res) => {
   }
 };
 
+const filterByDateRange = async (req, res) => {
+  try {
+    const { startDate, endDate } = req.query;
+
+    if (startDate === undefined || endDate === undefined) {
+      return res.status(400).json({
+        success: false,
+        message: "startDate and endDate query parameters are required",
+        data: {}
+      });
+    }
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid date format",
+        data: {}
+      });
+    }
+
+    end.setHours(23, 59, 59, 999);
+
+    const notes = await Note.find({
+      createdAt: { $gte: start, $lte: end }
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Notes filtered by date range successfully",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      data: {}
+    });
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -632,5 +676,6 @@ module.exports = {
   getNoteSummary,
   filterNotes,
   getPinnedNotes,
-  filterByCategory
+  filterByCategory,
+  filterByDateRange
 };
