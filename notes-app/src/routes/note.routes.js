@@ -3,7 +3,8 @@ const router = express.Router();
 const {
   createNote,
   createBulkNotes,
-  getAllNotes
+  getAllNotes,
+  getNoteById
 } = require("../controllers/note.controller");
 
 router.post("/bulk", createBulkNotes);
