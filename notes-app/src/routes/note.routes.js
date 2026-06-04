@@ -16,7 +16,8 @@ const {
   getPinnedNotes,
   filterByCategory,
   filterByDateRange,
-  paginateNotes
+  paginateNotes,
+  paginateByCategory
 } = require("../controllers/note.controller");
 
 router.post("/bulk", createBulkNotes);
