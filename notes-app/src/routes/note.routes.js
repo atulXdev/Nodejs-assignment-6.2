@@ -13,7 +13,8 @@ const {
   getNotesByStatus,
   getNoteSummary,
   filterNotes,
-  getPinnedNotes
+  getPinnedNotes,
+  filterByCategory
 } = require("../controllers/note.controller");
 
 router.post("/bulk", createBulkNotes);

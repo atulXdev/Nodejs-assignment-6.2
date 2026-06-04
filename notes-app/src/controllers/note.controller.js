@@ -581,6 +581,43 @@ const getPinnedNotes = async (req, res) => {
   }
 };
 
+const filterByCategory = async (req, res) => {
+  try {
+    const { category } = req.query;
+
+    if (category === undefined) {
+      return res.status(400).json({
+        success: false,
+        message: "category query parameter is required",
+        data: {}
+      });
+    }
+
+    if (!isValidCategory(category)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category",
+        data: {}
+      });
+    }
+
+    const notes = await Note.find({ category });
+
+    return res.status(200).json({
+      success: true,
+      message: "Notes filtered by category successfully",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      data: {}
+    });
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -594,5 +631,6 @@ module.exports = {
   getNotesByStatus,
   getNoteSummary,
   filterNotes,
-  getPinnedNotes
+  getPinnedNotes,
+  filterByCategory
 };
