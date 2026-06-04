@@ -9,7 +9,8 @@ const {
   updateNote,
   deleteNote,
   deleteBulkNotes,
-  getNotesByCategory
+  getNotesByCategory,
+  getNotesByStatus
 } = require("../controllers/note.controller");
 
 router.post("/bulk", createBulkNotes);

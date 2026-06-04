@@ -409,6 +409,36 @@ const getNotesByCategory = async (req, res) => {
   }
 };
 
+const getNotesByStatus = async (req, res) => {
+  try {
+    const { isPinned } = req.params;
+    const pinnedValue = parseBoolean(isPinned);
+
+    if (pinnedValue === null) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid isPinned value",
+        data: {}
+      });
+    }
+
+    const notes = await Note.find({ isPinned: pinnedValue });
+
+    return res.status(200).json({
+      success: true,
+      message: "Notes retrieved successfully",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      data: {}
+    });
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -418,5 +448,6 @@ module.exports = {
   updateNote,
   deleteNote,
   deleteBulkNotes,
-  getNotesByCategory
+  getNotesByCategory,
+  getNotesByStatus
 };
