@@ -439,6 +439,55 @@ const getNotesByStatus = async (req, res) => {
   }
 };
 
+const getNoteSummary = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid note ID",
+        data: {}
+      });
+    }
+
+    const note = await Note.findById(id);
+
+    if (!note) {
+      return res.status(404).json({
+        success: false,
+        message: "Note not found",
+        data: {}
+      });
+    }
+
+    const summary = {
+      _id: note._id,
+      title: note.title,
+      category: note.category,
+      isPinned: note.isPinned,
+      contentPreview:
+        note.content.length > 50
+          ? note.content.substring(0, 50) + "..."
+          : note.content,
+      createdAt: note.createdAt,
+      updatedAt: note.updatedAt
+    };
+
+    return res.status(200).json({
+      success: true,
+      message: "Note summary retrieved successfully",
+      data: summary
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      data: {}
+    });
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -449,5 +498,6 @@ module.exports = {
   deleteNote,
   deleteBulkNotes,
   getNotesByCategory,
-  getNotesByStatus
+  getNotesByStatus,
+  getNoteSummary
 };
