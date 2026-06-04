@@ -769,6 +769,53 @@ const paginateByCategory = async (req, res) => {
   }
 };
 
+const sortNotes = async (req, res) => {
+  try {
+    const { sortBy, order } = req.query;
+
+    if (sortBy === undefined) {
+      return res.status(400).json({
+        success: false,
+        message: "sortBy query parameter is required",
+        data: {}
+      });
+    }
+
+    if (!VALID_SORT_BY.includes(sortBy)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid sortBy",
+        data: {}
+      });
+    }
+
+    if (order !== undefined && order !== "asc" && order !== "desc") {
+      return res.status(400).json({
+        success: false,
+        message: "order must be asc or desc",
+        data: {}
+      });
+    }
+
+    const sortOrder = order === "desc" ? -1 : 1;
+
+    const notes = await Note.find().sort({ [sortBy]: sortOrder });
+
+    return res.status(200).json({
+      success: true,
+      message: "Notes sorted successfully",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      data: {}
+    });
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -786,5 +833,6 @@ module.exports = {
   filterByCategory,
   filterByDateRange,
   paginateNotes,
-  paginateByCategory
+  paginateByCategory,
+  sortNotes
 };
