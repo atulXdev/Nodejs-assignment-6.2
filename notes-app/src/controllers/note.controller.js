@@ -67,6 +67,67 @@ const createNote = async (req, res) => {
   }
 };
 
+const createBulkNotes = async (req, res) => {
+  try {
+    const { notes } = req.body;
+
+    if (!Array.isArray(notes) || notes.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Notes array is required and cannot be empty",
+        data: {}
+      });
+    }
+
+    for (const note of notes) {
+      if (
+        note.title === undefined ||
+        note.title === null ||
+        note.title === ""
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Title is required",
+          data: {}
+        });
+      }
+      if (
+        note.content === undefined ||
+        note.content === null ||
+        note.content === ""
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Content is required",
+          data: {}
+        });
+      }
+      if (note.category !== undefined && !isValidCategory(note.category)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid category",
+          data: {}
+        });
+      }
+    }
+
+    const createdNotes = await Note.insertMany(notes);
+
+    return res.status(201).json({
+      success: true,
+      message: "Notes created successfully",
+      data: createdNotes
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      data: {}
+    });
+  }
+};
+
 module.exports = {
-  createNote
+  createNote,
+  createBulkNotes
 };
