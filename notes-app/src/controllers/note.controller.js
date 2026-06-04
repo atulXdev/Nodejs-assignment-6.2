@@ -380,6 +380,35 @@ const deleteBulkNotes = async (req, res) => {
   }
 };
 
+const getNotesByCategory = async (req, res) => {
+  try {
+    const { category } = req.params;
+
+    if (!isValidCategory(category)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category",
+        data: {}
+      });
+    }
+
+    const notes = await Note.find({ category });
+
+    return res.status(200).json({
+      success: true,
+      message: "Notes retrieved successfully",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      data: {}
+    });
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -388,5 +417,6 @@ module.exports = {
   replaceNote,
   updateNote,
   deleteNote,
-  deleteBulkNotes
+  deleteBulkNotes,
+  getNotesByCategory
 };
