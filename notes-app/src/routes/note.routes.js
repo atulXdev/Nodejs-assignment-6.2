@@ -6,7 +6,8 @@ const {
   getAllNotes,
   getNoteById,
   replaceNote,
-  updateNote
+  updateNote,
+  deleteNote
 } = require("../controllers/note.controller");
 
 router.post("/bulk", createBulkNotes);
